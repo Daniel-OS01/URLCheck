@@ -90,7 +90,6 @@
     <string name="deviceDefault">Як на прыладзе</string>
     <string name="next">Далей</string>
     <string name="back">Назад</string>
-    <string name="dismiss">Схаваць</string>
     <string name="noLinks">Спасылак не знойдзена</string>
     <string name="small">Маленькі</string>
     <string name="normal">Нармальны</string>
@@ -280,7 +279,7 @@
     <string name="mUnshort_unshort">Развярнуць</string>
     <string name="mUnshort_desc">Гэты модуль разверне спасылкі дасылаючы іх %s, якія ацэньваюць іх на сваіх серверах і захоўваюць пераадрасацыю для будучых запытаў. Пастарайцеся не разварочваць спасылкі на сайты з прыватнымі або сакрэтнымі дадзенымі.\nІх бясплатны ліміт — 10 запытаў у гадзіну для новых праверак. Адказ модуля пакажа, колькі ў вас запытаў у чаканні, калі гэта спатрэбіцца.\nКалі вы прадаставіце доступ да сапраўднага токену, модуль скарыстаецца аўтэнтыфікаваным гранічным пунктам, які можа быць больш стабільны і мець іншыя абмежаванні.</string>
     <string name="mUnshort_token">Токен</string>
-    <string name="mUnshort_tm">Бясплатны API unshorten.me ад Unshorten.me (да ты брэшаш)</string>
+    <string name="mUnshort_tm">Бясплатны API unshorten.me ад Unshorten.me</string>
     <string name="mUnshort_checking">Праверка…</string>
     <string name="mUnshort_error">Памылка сервера: %s</string>
     <string name="mUnshort_internal">Унутраная памылка (%s)</string>
@@ -300,7 +299,6 @@
     <string name="mWebhook_url_hint">URL-адрас вэбхуку</string>
     <string name="mWebhook_body_hint">Змест вэбхуку</string>
     <string name="mWebhook_send">Адправіць на вэбхук</string>
-    <string name="mWebhook_auto_send">Адпраўляць на вэбхук</string>
     <string name="mWebhook_missing_config">Адсутнічае спасылка або змест вэбхуку</string>
     <string name="mWebhook_sending">Адпраўка на вэбхук…</string>
     <string name="mWebhook_success">Адпраўлена на вэбхук</string>
@@ -334,5 +332,4 @@
     <string name="mRedir_add">Дадаць правіла</string>
     <string name="mRedir_from">Змяніць хост</string>
     <string name="mRedir_to">На хост</string>
-    <string name="mRedir_auto">Аўта</string>
 </resources>

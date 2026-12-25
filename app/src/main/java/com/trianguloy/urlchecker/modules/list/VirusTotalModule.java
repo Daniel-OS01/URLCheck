@@ -1,5 +1,8 @@
 package com.trianguloy.urlchecker.modules.list;
 
+import static com.trianguloy.urlchecker.modules.list.VirusTotalDialog.ScanState.CHECKING;
+import static com.trianguloy.urlchecker.modules.list.VirusTotalDialog.ScanState.IDLE;
+import static com.trianguloy.urlchecker.modules.list.VirusTotalDialog.ScanState.SCANNING;
 import static com.trianguloy.urlchecker.utilities.methods.AndroidUtils.getStringWithPlaceholder;
 
 import android.app.AlertDialog;
@@ -148,7 +151,15 @@ class VirusTotalDialog extends AModuleDialog {
     private Button btn_scan;
     private TextView txt_result;
 
-    private boolean scanning = false;
+    enum ScanState {
+        IDLE,
+        CHECKING,
+        SCANNING,
+    }
+
+    private ScanState scanState = IDLE;
+    // Invalidate pending retries and UI callbacks when the URL changes or a scan is cancelled.
+    private volatile int scanGeneration;
     private VirusTotalUtility.InternalResponse result = null;
 
     private final StringPref api_key;
@@ -179,8 +190,8 @@ class VirusTotalDialog extends AModuleDialog {
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
-        // TODO: cancel on onPrepare
-        scanning = false;
+        scanGeneration++;
+        scanState = IDLE;
         result = null;
         updateUI();
     }
@@ -188,7 +199,7 @@ class VirusTotalDialog extends AModuleDialog {
     @Override
     public void onSaveState(Bundle state) {
         // a scan still running is not continued
-        if (!scanning && result != null) state.putSerializable("result", result);
+        if (scanState == IDLE && result != null) state.putSerializable("result", result);
     }
 
     @Override
@@ -204,33 +215,34 @@ class VirusTotalDialog extends AModuleDialog {
      * Or cancels current scan
      */
     private void scanOrCancel() {
-        if (scanning) {
+        int generation = ++scanGeneration;
+        if (scanState != IDLE) {
             // already scanning? cancel
-            scanning = false;
+            scanState = IDLE;
         } else {
             // start scan
-            scanning = true;
-            new Thread(this::_scanUrl).start();
+            scanState = CHECKING;
+            var url = getUrl();
+            new Thread(() -> _scanUrl(url, generation)).start();
         }
         updateUI();
     }
 
     /** Manages the scanning in the background */
-    private void _scanUrl() {
-        VirusTotalUtility.InternalResponse response;
-        while (scanning) {
-            // asks for the report
-            response = VirusTotalUtility.scanUrl(getUrl(), api_key.get(), getActivity());
-
-            // check valid report
-            if (response != null) {
-                result = response;
-                scanning = false;
-                getActivity().runOnUiThread(this::updateUI);
-                return;
-            }
-
-            // retry if still no report
+    private void _scanUrl(String url, int generation) {
+        while (generation == scanGeneration) {
+            var response = VirusTotalUtility.scanUrl(url, api_key.get(), getActivity());
+            getActivity().runOnUiThread(() -> {
+                if (generation != scanGeneration) return;
+                if (response != null) {
+                    result = response;
+                    scanState = IDLE;
+                } else {
+                    scanState = SCANNING;
+                }
+                updateUI();
+            });
+            if (response != null || generation != scanGeneration) return;
             try {
                 Thread.sleep(RETRY_TIMEOUT);
             } catch (InterruptedException e) {
@@ -242,10 +254,10 @@ class VirusTotalDialog extends AModuleDialog {
 
     /** Updates the ui */
     private void updateUI() {
-        if (scanning) {
+        if (scanState != IDLE) {
             // scanning in progress, show cancel
             btn_scan.setText(R.string.mVT_cancel);
-            setResult(getActivity().getString(R.string.mVT_scanning), 0);
+            setResult(getActivity().getString(scanState == SCANNING ? R.string.mVT_scanning : R.string.mStatus_checking), 0);
             btn_scan.setEnabled(true);
         } else {
             // not a scanning in progress
