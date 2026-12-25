@@ -113,6 +113,9 @@ When restoring, if the backup was created without it, existing ones will be kept
     <string name="bck_chooseFile">Choose backup file</string>
     <string name="bck_backupOk">Backup created</string>
     <string name="bck_backupError">"Unable to create backup, try to choose a different location for the file."</string>
+    <string name="bck_externalTitle">Backup from another app</string>
+    <string name="bck_externalWarning">Another app asked URLCheck to open a backup. Restoring untrusted settings could send links you open to someone else. Continue only if you trust the file and expected this request.</string>
+    <string name="bck_externalContinue">Continue to confirmation</string>
     <string name="bck_restoreTitle">Restore backup</string>
     <string name="bck_restoreMessage">"WARNING! This will replace the selected elements from the backup.
 Do you really want to continue?"</string>
