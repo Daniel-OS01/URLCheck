@@ -19,6 +19,10 @@ import java.util.Map;
 /** Represents a way to open something (A wrapper of {@link ResolveInfo}) */
 public class IntentApp {
 
+    private final ResolveInfo resolveInfo;
+    private static final Map<ComponentName, CharSequence> labelsCache = new HashMap<>();
+    private static final Map<Pair<ComponentName, Integer>, Drawable> iconsCache = new HashMap<>();
+
     /**
      * Returns a list of packages that can open an intent, removing this app from the list
      *
@@ -43,10 +47,6 @@ public class IntentApp {
     }
 
     /* ------------------- wrapper ------------------- */
-
-    private final ResolveInfo resolveInfo;
-    private static final Map<ComponentName, CharSequence> labelsCache = new HashMap<>();
-    private static final Map<Pair<ComponentName, Integer>, Drawable> iconsCache = new HashMap<>();
 
     private IntentApp(ResolveInfo resolveInfo) {
         this.resolveInfo = resolveInfo;

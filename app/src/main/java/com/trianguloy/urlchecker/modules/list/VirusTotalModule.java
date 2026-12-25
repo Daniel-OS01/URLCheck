@@ -223,13 +223,13 @@ class VirusTotalDialog extends AModuleDialog {
             // start scan
             scanState = CHECKING;
             var url = getUrl();
-            new Thread(() -> _scanUrl(url, generation)).start();
+            new Thread(() -> scanUrlInBackground(url, generation)).start();
         }
         updateUI();
     }
 
     /** Manages the scanning in the background */
-    private void _scanUrl(String url, int generation) {
+    private void scanUrlInBackground(String url, int generation) {
         while (generation == scanGeneration) {
             var response = VirusTotalUtility.scanUrl(url, api_key.get(), getActivity());
             getActivity().runOnUiThread(() -> {
