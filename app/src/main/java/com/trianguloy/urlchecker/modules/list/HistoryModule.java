@@ -94,6 +94,13 @@ class HistoryDialog extends AModuleDialog {
             removeDuplicates(true);// partial cleanup
             setIndex(history.size() - 1);
         });
+
+        // description
+        AndroidUtils.longTapForDescription(first);
+        AndroidUtils.longTapForDescription(back);
+        AndroidUtils.longTapForDescription(list);
+        AndroidUtils.longTapForDescription(forward);
+        AndroidUtils.longTapForDescription(last);
     }
 
     @Override
