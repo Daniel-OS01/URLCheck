@@ -31,7 +31,36 @@ permissions:
   contents: read
 
 jobs:
+  # Keep Gradle and build plugins away from the scan token and SARIF permissions.
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+          validate-wrappers: true
+      - run: ./gradlew :app:compileDebugJavaWithJavac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: codacy-debug-classes
+          path: app/build/intermediates/javac/debug/**/*.class
+          if-no-files-found: error
+          retention-days: 1
+
   codacy-security-scan:
+    needs: compile
+    # Preserve source scans even if the separate build fails.
+    if: ${{ !cancelled() }}
     permissions:
       contents: read # for actions/checkout to fetch code
       security-events: write # for github/codeql-action/upload-sarif to upload SARIF results
@@ -41,6 +70,52 @@ jobs:
       # Checkout the repository to the GitHub Actions runner
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download SpotBugs input
+        if: needs.compile.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: codacy-debug-classes
+          path: ${{ runner.temp }}/codacy-class-input
+
+      - name: Stage only Java class files for SpotBugs
+        if: needs.compile.result == 'success'
+        shell: python -I {0}
+        run: |
+          import os
+          from pathlib import Path
+
+          source = Path(os.environ["RUNNER_TEMP"]) / "codacy-class-input"
+          target = Path("codacy-classes")
+          if source.is_symlink() or not source.is_dir():
+              raise ValueError("Invalid class input directory")
+          target.mkdir()
+          count = total = 0
+          for item in source.rglob("*"):
+              if item.is_symlink():
+                  raise ValueError("Unexpected symlink")
+              if item.is_dir():
+                  continue
+              if not item.is_file() or item.suffix != ".class":
+                  raise ValueError("Unexpected artifact entry")
+              size = item.stat().st_size
+              count += 1
+              total += size
+              if count > 10000 or size > 4 * 1024**2 or total > 100 * 1024**2:
+                  raise ValueError("Class input exceeds scan limits")
+              data = item.read_bytes()
+              if not data.startswith(bytes.fromhex("cafebabe")):
+                  raise ValueError("Invalid class header")
+              dest = target / item.relative_to(source)
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              with dest.open("xb") as output:
+                  output.write(data)
+              dest.chmod(0o644)
+          if not count:
+              raise ValueError("Empty class input")
+          print(f"Staged {count} classes for SpotBugs")
 
       # Execute Codacy Analysis CLI and generate a SARIF output with the security issues identified during the analysis
       - name: Run Codacy Analysis CLI
@@ -62,7 +137,7 @@ jobs:
       # Codacy can emit several runs per analyzer. GitHub requires distinct categories.
       - name: Assign SARIF categories per analyzer and occurrence
         id: categorize
-        shell: python
+        shell: python -I {0}
         run: |
           import json
           import os
