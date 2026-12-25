@@ -180,7 +180,7 @@
     <string name="bck_ignoreNewer">אפשר גיבויים שנוצרו מגרסאות חדשות יותר של אפליקציות.</string>
     <string name="bck_backupError">לא ניתן ליצור גיבוי, נסה לבחור מיקום אחר לקובץ.</string>
     <string name="bck_externalTitle">גיבוי מאפליקציה אחרת</string>
-    <string name="bck_externalWarning">אפליקציה אחרת ביקשה מ־URLCheck לפתוח גיבוי. שחזור הגדרות ממקור לא אמין עלול לשלוח קישורים שפתחת לגורם אחר. כדאי להמשיך רק אם ציפית לבקשה ומקור הקובץ אמין.</string>
+    <string name="bck_externalWarning">אפליקציה אחרת ביקשה מ־URLCheck לפתוח גיבוי. שחזור הגדרות ממקור לא אמין עלול לשלוח קישורים שתפתח לגורם אחר. כדאי להמשיך רק אם ציפית לבקשה ומקור הקובץ אמין.</string>
     <string name="bck_externalContinue">המשך לאישור</string>
     <string name="bck_restoreTitle">שחזור גיבוי</string>
     <string name="bck_restoreMessage">אזהרה! פעולה זו תחליף את הרכיבים שנבחרו מהגיבוי.\nהאם אתה באמת רוצה להמשיך?</string>
