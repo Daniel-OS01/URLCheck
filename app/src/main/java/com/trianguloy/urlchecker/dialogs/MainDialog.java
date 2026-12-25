@@ -8,6 +8,7 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.ArrayMap;
@@ -311,6 +312,13 @@ public class MainDialog extends Activity {
 
         // load helpers
         automationRules = new AutomationRules(this);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // Rotation no longer recreates the dialog. Direct Open may have skipped its setup.
+        if (ll_main != null) AndroidUtils.setActivityWidth(WIDTH_PREF(this).get(), this);
     }
 
     @Override
