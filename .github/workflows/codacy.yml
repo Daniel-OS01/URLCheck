@@ -45,7 +45,7 @@ jobs:
       # Execute Codacy Analysis CLI and generate a SARIF output with the security issues identified during the analysis
       - name: Run Codacy Analysis CLI
         uses: codacy/codacy-analysis-cli-action@v4
-        timeout-minutes: 5
+        timeout-minutes: 15
         with:
           # Check https://github.com/codacy/codacy-analysis-cli#project-token to get your project token from your Codacy repository
           # You can also omit the token and run the tools that support default configurations
@@ -59,8 +59,42 @@ jobs:
           # This will handover control about PR rejection to the GitHub side
           max-allowed-issues: 2147483647
 
-      # Upload the SARIF file generated in the previous step
-      - name: Upload SARIF results file
+      # Codacy can emit several runs per analyzer. GitHub requires distinct categories.
+      - name: Assign SARIF categories per analyzer and occurrence
+        id: categorize
+        shell: python
+        run: |
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+          from urllib.parse import quote
+
+          path = Path("results.sarif")
+          report = json.loads(path.read_bytes())
+          counts = Counter()
+          for run in report["runs"]:
+              analyzer = quote(run["tool"]["driver"]["name"], safe="")
+              counts[analyzer] += 1
+              details = run.setdefault("automationDetails", {})
+              details["id"] = f"codacy/{analyzer}/{counts[analyzer]}/"
+          # GitHub accepts at most 20 runs per upload. Never silently drop excess runs.
+          runs = report["runs"]
+          if not 1 <= len(runs) <= 40:
+              raise ValueError(f"Unexpected number of Codacy runs: {len(runs)}")
+          for offset in range(0, len(runs), 20):
+              output = Path(os.environ["RUNNER_TEMP"]) / f"codacy-{offset}.sarif"
+              output.write_text(json.dumps({**report, "runs": runs[offset:offset + 20]}), encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as outputs:
+              print(f"runs={len(runs)}", file=outputs)
+
+      - name: Upload Codacy results
         uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: results.sarif
+          sarif_file: ${{ runner.temp }}/codacy-0.sarif
+
+      - name: Upload remaining Codacy results
+        if: fromJSON(steps.categorize.outputs.runs) > 20
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/codacy-20.sarif

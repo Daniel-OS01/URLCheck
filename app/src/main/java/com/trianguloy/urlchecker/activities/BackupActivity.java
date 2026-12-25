@@ -122,7 +122,12 @@ public class BackupActivity extends Activity {
         var data = getIntent().getData();
         if (data != null) {
             getIntent().setData(null); // avoid restoring again after reload
-            askRestore(data);
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.bck_externalTitle)
+                    .setMessage(R.string.bck_externalWarning)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.bck_externalContinue, (dialog, which) -> askRestore(data))
+                    .show();
         }
     }
 

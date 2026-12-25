@@ -179,6 +179,9 @@
     <string name="bck_restoreDelete">מחק אלמנטים לפני שחזור. שים לב שייתכן שהעדפות וקבצים מסוימים עם ערכי ברירת מחדל אינם קיימים, לכן השבתת אפשרות זו תמזג את האלמנטים הקיימים עם האלמנטים הגיבויים בדרכים בלתי צפויות. השבת אם אתה יודע מה אתה עושה.</string>
     <string name="bck_ignoreNewer">אפשר גיבויים שנוצרו מגרסאות חדשות יותר של אפליקציות.</string>
     <string name="bck_backupError">לא ניתן ליצור גיבוי, נסה לבחור מיקום אחר לקובץ.</string>
+    <string name="bck_externalTitle">גיבוי מאפליקציה אחרת</string>
+    <string name="bck_externalWarning">אפליקציה אחרת ביקשה מ־URLCheck לפתוח גיבוי. שחזור הגדרות ממקור לא אמין עלול לשלוח קישורים שתפתח לגורם אחר. כדאי להמשיך רק אם ציפית לבקשה ומקור הקובץ אמין.</string>
+    <string name="bck_externalContinue">המשך לאישור</string>
     <string name="bck_restoreTitle">שחזור גיבוי</string>
     <string name="bck_restoreMessage">אזהרה! פעולה זו תחליף את הרכיבים שנבחרו מהגיבוי.\nהאם אתה באמת רוצה להמשיך?</string>
     <string name="bck_restoreConfirm">החלפת אלמנטים</string>
