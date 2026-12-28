@@ -131,7 +131,9 @@ public class SkipRedirectUtility {
 
         int start = url.indexOf('?');
         if (start == -1) return params;
-        int end = url.indexOf('#', start + 1);
+        int end = url.indexOf('#');
+        // A question mark inside a fragment does not start a query.
+        if (end != -1 && end < start) return params;
         if (end == -1) end = url.length();
 
         for (var pair : url.substring(start + 1, end).split("&")) {
