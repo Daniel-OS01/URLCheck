@@ -100,7 +100,7 @@ class UriPartsDialog extends AModuleDialog {
             for (var i = 0; i < pathSegments.size(); i++) {
                 int removeI = i;
                 // append the path
-                addPart("/", pathSegments.get(i), paths, getActivity().getString(R.string.mParts_paths) + " " + (i + 1), () -> {
+                addPart("/", pathSegments.get(i), paths, getActivity().getString(R.string.mParts_paths) + ' ' + (i + 1), () -> {
                     // generate the same url without this path
                     var builder = uri.buildUpon();
                     builder.path(null);
@@ -121,7 +121,7 @@ class UriPartsDialog extends AModuleDialog {
                 // append the parameter
                 // Use the position to distinguish repeated keys without reading their values.
                 var key = UrlUtils.decode(parameters.get(i).mParameter);
-                var target = (key.isEmpty() ? getActivity().getString(R.string.mParts_empty) : key) + " (" + (i + 1) + ")";
+                var target = (key.isEmpty() ? getActivity().getString(R.string.mParts_empty) : key) + " (" + (i + 1) + ')';
                 addPart(key, UrlUtils.decode(parameters.get(i).mValue), queries, target, () -> {
                     // generate same url but without this parameter
                     var builder = uri.buildUpon();
