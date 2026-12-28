@@ -97,7 +97,8 @@ class TextInputDialog extends AModuleDialog {
      */
     public void showEditor(int position) {
         // init view
-        var editText = new EditText(getActivity());
+        var editor = getActivity().getLayoutInflater().inflate(R.layout.dialog_url_editor, null);
+        var editText = editor.<EditText>findViewById(R.id.urlEditor);
         editText.setText(getUrl());
         editText.setImeOptions(IME_ACTION_DONE);
         editText.setInputType(TYPE_TEXT_VARIATION_URI);
@@ -110,7 +111,7 @@ class TextInputDialog extends AModuleDialog {
         // init dialog
         DialogInterface.OnClickListener accept = (d, w) -> setUrl(new UrlData(editText.getText().toString()).disableUpdates());
         var dialog = new AlertDialog.Builder(getActivity())
-                .setView(editText)
+                .setView(editor)
                 .setPositiveButton(android.R.string.ok, accept)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setCancelable(true)
