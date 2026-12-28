@@ -14,7 +14,7 @@ import org.json.JSONObject;
 public class PatternCatalog extends JsonCatalog {
 
     public PatternCatalog(Activity cntx) {
-        super(cntx, "patterns", R.string.mPttrn_editor);
+        super(cntx, "patterns", cntx.getString(R.string.mPttrn_paste) + "\n\n" + cntx.getString(R.string.mPttrn_editor));
     }
 
     @Override
