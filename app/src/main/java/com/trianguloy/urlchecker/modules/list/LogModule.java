@@ -142,6 +142,7 @@ class LogConfig extends AModuleConfig {
         // on editable: an editText
         // on non-editable: a textview with links
         TextView textView = editable ? new EditText(getActivity()) : new TextView(getActivity());
+        if (editable) textView.setHint(R.string.mLog_edit);
         textView.setText(
                 !log.get().isEmpty() ? log.get()
                         : editable ? ""
