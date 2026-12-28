@@ -100,6 +100,7 @@ class FlagsDialog extends AModuleDialog {
         initGroups();
 
         shownFlagsVG = views.findViewById(R.id.shownFlags);
+        var searchLabel = views.findViewById(R.id.searchLabel);
         searchInput = views.findViewById(R.id.search);
         hiddenFlagsVG = views.findViewById(R.id.hiddenFlags);
 
@@ -112,6 +113,7 @@ class FlagsDialog extends AModuleDialog {
         AndroidUtils.toggleableListener(overflowButton,
                 v -> hiddenFlagsVG.setVisibility(hiddenFlagsVG.getVisibility() == View.GONE ? View.VISIBLE : View.GONE),
                 v -> {
+                    searchLabel.setVisibility(hiddenFlagsVG.getVisibility());
                     searchInput.setVisibility(hiddenFlagsVG.getVisibility());
                     updateMoreIndicator();
                 });
