@@ -1,3 +1,5 @@
+package tools;
+
 import com.trianguloy.urlchecker.modules.companions.SkipRedirectUtility;
 
 import java.util.Arrays;
