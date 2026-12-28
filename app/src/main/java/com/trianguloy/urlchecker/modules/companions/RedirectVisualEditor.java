@@ -2,6 +2,7 @@ package com.trianguloy.urlchecker.modules.companions;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.text.Editable;
 import android.view.LayoutInflater;
 import android.view.WindowManager;
 import android.widget.CheckBox;
@@ -13,6 +14,7 @@ import com.trianguloy.urlchecker.R;
 import com.trianguloy.urlchecker.utilities.methods.AndroidUtils;
 import com.trianguloy.urlchecker.utilities.methods.Inflater;
 import com.trianguloy.urlchecker.utilities.methods.JavaUtils;
+import com.trianguloy.urlchecker.utilities.wrappers.DefaultTextWatcher;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -89,11 +91,22 @@ public class RedirectVisualEditor {
     private void addRule(LinearLayout container, String name, JSONObject data) {
         var row = Inflater.inflate(R.layout.config_redirect_row, container);
 
-        row.<EditText>findViewById(R.id.name).setText(name);
+        var delete = row.findViewById(R.id.delete);
+        var ruleName = row.<EditText>findViewById(R.id.name);
+        ruleName.addTextChangedListener(new DefaultTextWatcher() {
+            @Override
+            public void afterTextChanged(Editable text) {
+                var target = text.toString().trim();
+                delete.setContentDescription(target.isEmpty()
+                        ? row.getContext().getString(R.string.bck_delete)
+                        : row.getContext().getString(R.string.mRemove_one, target));
+            }
+        });
+        ruleName.setText(name);
         row.<EditText>findViewById(R.id.from).setText(data.optString("from"));
         row.<EditText>findViewById(R.id.to).setText(data.optString("to"));
         row.<CheckBox>findViewById(R.id.auto).setChecked(data.optBoolean("auto"));
-        row.findViewById(R.id.delete).setOnClickListener(v -> container.removeView(row));
+        delete.setOnClickListener(v -> container.removeView(row));
         row.setTag(data); // keep original object to maintain any arbitrary user value
     }
 
