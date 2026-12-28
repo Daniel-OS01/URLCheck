@@ -100,7 +100,7 @@ class UriPartsDialog extends AModuleDialog {
             for (var i = 0; i < pathSegments.size(); i++) {
                 int removeI = i;
                 // append the path
-                addPart("/", pathSegments.get(i), paths, () -> {
+                addPart("/", pathSegments.get(i), paths, getActivity().getString(R.string.mParts_paths) + ' ' + (i + 1), () -> {
                     // generate the same url without this path
                     var builder = uri.buildUpon();
                     builder.path(null);
@@ -119,7 +119,10 @@ class UriPartsDialog extends AModuleDialog {
             for (var i = 0; i < parameters.size(); i++) {
                 int removeI = i;
                 // append the parameter
-                addPart(UrlUtils.decode(parameters.get(i).mParameter), UrlUtils.decode(parameters.get(i).mValue), queries, () -> {
+                // Use the position to distinguish repeated keys without reading their values.
+                var key = UrlUtils.decode(parameters.get(i).mParameter);
+                var target = (key.isEmpty() ? getActivity().getString(R.string.mParts_empty) : key) + " (" + (i + 1) + ')';
+                addPart(key, UrlUtils.decode(parameters.get(i).mValue), queries, target, () -> {
                     // generate same url but without this parameter
                     var builder = uri.buildUpon();
                     builder.query(null);
@@ -134,7 +137,7 @@ class UriPartsDialog extends AModuleDialog {
         // fragment
         if (uri.getFragment() != null) {
             var fragment = addGroup(R.string.mParts_fragment, -1, uri.buildUpon().fragment(null));
-            addPart("#", uri.getFragment(), fragment, null);
+            addPart("#", uri.getFragment(), fragment, null, null);
         }
 
         setVisibility(box.getChildCount() > 0);
@@ -151,7 +154,10 @@ class UriPartsDialog extends AModuleDialog {
 
         var delete_view = title.<Button>findViewById(R.id.delete);
         if (onDelete == null) delete_view.setVisibility(View.GONE);
-        else delete_view.setOnClickListener(v -> setUrl(onDelete.build().toString()));
+        else {
+            delete_view.setContentDescription(getActivity().getString(R.string.mRemove_one, getActivity().getString(name)));
+            delete_view.setOnClickListener(v -> setUrl(onDelete.build().toString()));
+        }
 
         var groupId = getActivity().getResources().getResourceEntryName(name);
         var group = Inflater.<LinearLayout>inflate(R.layout.dialog_parts, box);
@@ -170,10 +176,11 @@ class UriPartsDialog extends AModuleDialog {
 
     /** Adds a part */
     private void addPart(int name, String value, LinearLayout container, Supplier<String> onDelete) {
-        addPart(getActivity().getString(name), value, container, onDelete);
+        var label = getActivity().getString(name);
+        addPart(label, value, container, label, onDelete);
     }
 
-    private void addPart(String name, String value, LinearLayout container, Supplier<String> onDelete) {
+    private void addPart(String name, String value, LinearLayout container, String deleteTarget, Supplier<String> onDelete) {
         if (value == null) return;
         // create row
         var part = Inflater.inflate(R.layout.uri_part, container);
@@ -193,6 +200,7 @@ class UriPartsDialog extends AModuleDialog {
         // configure delete
         var delete_view = part.<Button>findViewById(R.id.delete);
         if (onDelete != null) {
+            delete_view.setContentDescription(getActivity().getString(R.string.mRemove_one, deleteTarget));
             delete_view.setOnClickListener(v -> setUrl(onDelete.get()));
         } else {
             delete_view.setVisibility(View.GONE);
