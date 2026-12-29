@@ -262,6 +262,7 @@ Built-in patterns include:
     <string name="mPttrn_noSchemeHttpsApplied">Applied – https:// added.</string>
     <string name="mPttrn_wrongSchemaApplied">Applied – scheme written in lower case.</string>
     <string name="mPttrn_ok">No matching patterns</string>
+    <string name="mPttrn_paste">Paste each named pattern just before the final closing brace (}). If you copied a whole pattern catalog, omit its outer braces. Put a comma between entries and leave the last entry without a comma.</string>
     <string name="mPttrn_editor">"Here you can edit or add new pattern. Format:
 - 'encode': boolean: set to true to encode the url before checking regex.
 - 'regex': string|list: a valid java regex that the url must match, otherwise the pattern is skipped. If list, at least one regex must match. If omitted, the full url will match.
